@@ -2,10 +2,10 @@
 
 set -Eeuo pipefail
 
-VM_ID="d29803f5-6234-42ed-97f1-b8e74bcf2f6f"
-PORT_ID="46ef0919-acaa-4579-afbc-b6b0037749f2"
+VM_ID="96ca73fe-ff42-46eb-9535-f03f40a3f5a8"
+PORT_ID="26a8e8b5-4005-4c0c-8a39-7c922fca43ff"
 
-QUARANTINE_SG="ae44f533-c1cb-4d7e-992e-ab862abdbb94"
+QUARANTINE_SG="c63b5ae4-0b51-48c5-bdfe-da457d18ce28"
 API="http://127.0.0.1:9876"
 
 TOKEN=""
