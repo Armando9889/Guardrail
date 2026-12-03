@@ -210,8 +210,7 @@ una specifica funzionalità.
 -   **openstacksdk:** comunicazione con i servizi OpenStack.
 -   **SQLite:** persistenza dei dati e dello storico delle operazioni.
 -   **systemd:** gestione dei servizi Guardrail.
--   **Apache HTTP Server:** reverse proxy per l'integrazione della
-    dashboard con Horizon.
+-   **Django (Horizon):** proxy interno che inoltra all'API locale solo le richieste consentite del pannello Guardrail, usando il token Keystone dell'utente.
 
 ## Requisiti
 
