@@ -31,7 +31,12 @@ Keystone.
 -   Configurazione centralizzata delle policy.
 -   Gestione dei limiti globali e specifici per progetto.
 -   Registrazione dello storico delle scansioni e delle violazioni.
--   Quarantena automatica configurabile per le violazioni delle regole R4 e R6.
+-   Quarantena automatica configurabile esclusivamente per le seguenti regole:
+
+    - R4: utilizzo di un'immagine non autorizzata.
+    - R6: profilo di sicurezza mancante o non valido.
+
+    L'amministratore può scegliere quali di queste regole abilitare alla quarantena automatica attraverso il parametro `auto_quarantine_rules` nel file di configurazione. Le altre regole generano violazioni e vengono registrate nel database, senza attivare automaticamente la quarantena.
 -   Applicazione reale dei Security Group Neutron per isolare le
     istanze.
 -   Ripristino manuale dei Security Group originali.
