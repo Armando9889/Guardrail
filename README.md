@@ -210,7 +210,7 @@ una specifica funzionalità.
 -   **openstacksdk:** comunicazione con i servizi OpenStack.
 -   **SQLite:** persistenza dei dati e dello storico delle operazioni.
 -   **systemd:** gestione dei servizi Guardrail.
--   **Django (Horizon):** proxy interno che inoltra all'API locale solo le richieste consentite del pannello Guardrail, usando il token Keystone dell'utente.
+-   **Django (Horizon):** vista Django che svolge la funzione di proxy interno, inoltrando all'API locale le richieste consentite del pannello Guardrail e utilizzando il token Keystone dell'utente.
 
 ## Requisiti
 
@@ -434,8 +434,8 @@ del progetto, accessibile dalla sezione:
 `Project → Guardrail`
 
 L'accesso avviene attraverso la sessione autenticata di Horizon.
-Il pannello comunica con l'API Flask tramite un proxy Django interno,
-che inoltra le richieste e le credenziali Keystone.
+Il pannello comunica con l'API Flask tramite una vista Django che svolge la funzione di proxy interno,
+inoltrando le richieste consentite e il token Keystone dell'utente.
 
 La dashboard permette di:
 
