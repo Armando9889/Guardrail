@@ -31,12 +31,7 @@ Keystone.
 -   Configurazione centralizzata delle policy.
 -   Gestione dei limiti globali e specifici per progetto.
 -   Registrazione dello storico delle scansioni e delle violazioni.
--   Quarantena automatica configurabile esclusivamente per le seguenti regole:
-
-    - R4: utilizzo di un'immagine non autorizzata.
-    - R6: profilo di sicurezza mancante o non valido.
-
-    L'amministratore può scegliere quali di queste regole abilitare alla quarantena automatica attraverso il parametro `auto_quarantine_rules` nel file di configurazione. Le altre regole generano violazioni e vengono registrate nel database, senza attivare automaticamente la quarantena.
+-   Quarantena automatica.
 -   Applicazione reale dei Security Group Neutron per isolare le
     istanze.
 -   Ripristino manuale dei Security Group originali.
@@ -107,14 +102,16 @@ Guardrail integra un sistema di quarantena basato su Neutron, progettato
 per isolare automaticamente le istanze che presentano determinate
 violazioni critiche.
 
-La configurazione prevede l'attivazione automatica della quarantena
-esclusivamente per le seguenti regole:
+La configurazione prevede l'attivazione automatica della quarantena 
+per le seguenti regole:
 
 -   **R4:** utilizzo di un'immagine non autorizzata.
 -   **R6:** profilo di sicurezza mancante o non valido.
 
 Le altre regole generano violazioni e vengono registrate nel database,
 senza attivare automaticamente la quarantena.
+
+L'amministratore può scegliere quali di queste regole abilitare alla quarantena automatica attraverso il parametro auto_quarantine_rules nel file di configurazione. Le altre regole generano violazioni e vengono registrate nel database, senza attivare automaticamente la quarantena.
 
 ### Funzionamento della quarantena
 
