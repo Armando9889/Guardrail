@@ -108,9 +108,6 @@ per le seguenti regole:
 -   **R4:** utilizzo di un'immagine non autorizzata.
 -   **R6:** profilo di sicurezza mancante o non valido.
 
-Le altre regole generano violazioni e vengono registrate nel database,
-senza attivare automaticamente la quarantena.
-
 L'amministratore può scegliere quali di queste regole abilitare alla quarantena automatica attraverso il parametro auto_quarantine_rules nel file di configurazione. Le altre regole generano violazioni e vengono registrate nel database, senza attivare automaticamente la quarantena.
 
 ### Funzionamento della quarantena
