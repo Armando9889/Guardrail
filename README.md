@@ -422,8 +422,12 @@ Flask ed è disponibile esclusivamente attraverso Horizon.
 
   --------------------------------------------------------------------------------
 
-L'API Flask ascolta sull'indirizzo locale `127.0.0.1:9876` e viene
-utilizzata internamente dal proxy del pannello Horizon. Non è previsto
+L'API Flask ascolta sull'indirizzo e sulla porta definiti nelle
+impostazioni DevStack `GUARDRAIL_API_HOST` e `GUARDRAIL_PORT`, i cui
+valori predefiniti sono rispettivamente `127.0.0.1` e `9876`.
+Durante la configurazione del plugin, l'indirizzo viene riportato
+automaticamente nelle impostazioni di Horizon, che lo utilizza per
+comunicare con l'API tramite il proxy interno. Non è previsto
 l'accesso diretto degli utenti all'interfaccia Flask.
 
 ## Dashboard web

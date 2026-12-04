@@ -3,6 +3,7 @@ import logging
 
 import requests
 
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
@@ -14,7 +15,9 @@ from openstack_auth import policy
 
 LOG = logging.getLogger(__name__)
 
-API_URL = "http://127.0.0.1:9876"
+API_URL = getattr(
+    settings, "GUARDRAIL_API_URL", "http://127.0.0.1:9876"
+)
 
 
 @require_auth

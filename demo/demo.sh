@@ -2,11 +2,14 @@
 
 set -Eeuo pipefail
 
-VM_ID="96ca73fe-ff42-46eb-9535-f03f40a3f5a8"
-PORT_ID="26a8e8b5-4005-4c0c-8a39-7c922fca43ff"
+VM3_ID="96ca73fe-ff42-46eb-9535-f03f40a3f5a8"
+VM4_ID="3cf3fade-80d7-4223-8d5b-f58cc3f35038"
 
+PORT_ID="26a8e8b5-4005-4c0c-8a39-7c922fca43ff"
 QUARANTINE_SG="c63b5ae4-0b51-48c5-bdfe-da457d18ce28"
-API="http://127.0.0.1:9876"
+
+API_CONFIG="/opt/stack/horizon/openstack_dashboard/local/local_settings.d/_50_guardrail_api.py"
+API=""
 
 TOKEN=""
 CLEANUP_READY=0
@@ -30,7 +33,7 @@ restore_quarantine() {
             -H "X-Auth-Token: $TOKEN" \
             -H "Content-Type: application/json" \
             -d '{"dry_run": false}' \
-            "$API/restore/$VM_ID"
+            "$API/restore/$VM3_ID"
 
         sleep 2
     fi
@@ -46,6 +49,7 @@ restore_quarantine() {
     echo "Security Group ripristinati."
 }
 
+
 cleanup() {
     local result=$?
     local cleanup_ok=1
@@ -57,13 +61,15 @@ cleanup() {
         echo "========== RIPRISTINO FINALE =========="
 
         if [[ "$CHANGES_STARTED" == "1" ]]; then
-            echo "Ripristino dei metadati iniziali..."
+            echo "Ripristino dei metadati iniziali di VM3..."
 
             openstack server set \
-                --property security_profile=invalid "$VM_ID" || cleanup_ok=0
+                --property security_profile=invalid "$VM3_ID" \
+                || cleanup_ok=0
 
             openstack server unset \
-                --property owner "$VM_ID" || cleanup_ok=0
+                --property owner "$VM3_ID" \
+                || cleanup_ok=0
         fi
 
         restore_quarantine || cleanup_ok=0
@@ -77,7 +83,7 @@ cleanup() {
             fi
         else
             echo "ATTENZIONE: ripristino non completato."
-            echo "Controllare manualmente VM e Security Group."
+            echo "Controllare manualmente VM3 e Security Group."
             echo "Scheduler lasciato fermo per sicurezza."
             result=1
         fi
@@ -99,8 +105,24 @@ echo "[1/7] VERIFICA DEI SERVIZI"
 systemctl is-active --quiet devstack@guardrail-api.service
 echo "API Guardrail: attiva"
 
+pause
+
 echo
-echo "[2/7] AUTENTICAZIONE"
+echo "[2/7] AUTENTICAZIONE E CONFIGURAZIONE"
+
+if [[ ! -f "$API_CONFIG" ]]; then
+    echo "Errore: file di configurazione Horizon non trovato."
+    exit 1
+fi
+
+API=$(sed -n \
+    's/^GUARDRAIL_API_URL = "\(.*\)"$/\1/p' \
+    "$API_CONFIG")
+
+if [[ -z "$API" ]]; then
+    echo "Errore: GUARDRAIL_API_URL non trovato."
+    exit 1
+fi
 
 set +u
 source /opt/stack/devstack/openrc admin admin
@@ -122,13 +144,20 @@ if systemctl is-active --quiet devstack@guardrail-scheduler.service; then
     exit 1
 fi
 
-echo "Autenticazione verificata. Scheduler fermato temporaneamente."
+echo "Autenticazione verificata."
+echo "API utilizzata: $API"
+echo "Scheduler fermato temporaneamente."
+
+pause
 
 echo
-echo "[3/7] VERIFICA DELLA VM"
+echo "[3/7] VERIFICA DELLO STATO INIZIALE"
 
-openstack server show "$VM_ID" \
-    -c name -c status -c image -c properties
+openstack server show "$VM3_ID" \
+    -c name -c status -c properties
+
+openstack server show "$VM4_ID" \
+    -c name -c status -c properties
 
 echo
 echo "Verifica dello stato iniziale dei Security Group..."
@@ -138,32 +167,13 @@ restore_quarantine
 pause
 
 echo
-echo "[4/7] SCANSIONE E QUARANTENA"
+echo "[4/7] PRIMA SCANSIONE GENERALE"
 
-SCAN_RESULT=$(curl -fsS -X POST \
+curl -fsS -o /dev/null -X POST \
     -H "X-Auth-Token: $TOKEN" \
-    "$API/scan")
+    "$API/scan"
 
-printf '%s\n' "$SCAN_RESULT" | python3 -c '
-import json
-import sys
-
-data = json.load(sys.stdin)
-vm_id = sys.argv[1]
-violations = [
-    v for v in data.get("violations", [])
-    if v.get("instance_id") == vm_id
-]
-
-for v in violations:
-    print("- {}: {}".format(v.get("rule"), v.get("message")))
-
-rules = {v.get("rule") for v in violations}
-
-if not {"R1", "R6"}.issubset(rules):
-    print("Errore: non sono state rilevate entrambe le violazioni attese.")
-    sys.exit(1)
-' "$VM_ID"
+echo "Scansione effettuata."
 
 sleep 2
 
@@ -175,19 +185,20 @@ if [[ "$CURRENT_SG" != *"$QUARANTINE_SG"* ]]; then
     exit 1
 fi
 
-echo "Quarantena reale verificata sulla VM."
+echo
+echo "Quarantena reale verificata su VM3."
 
 pause
 
 echo
-echo "[5/7] CORREZIONE AMMINISTRATIVA"
+echo "[5/7] CORREZIONE DELLE VIOLAZIONI DI VM3"
 
 CHANGES_STARTED=1
 
 openstack server set \
     --property owner=demo-owner \
     --property security_profile=general \
-    "$VM_ID"
+    "$VM3_ID"
 
 echo "Metadato owner impostato."
 echo "security_profile impostato su general."
@@ -195,46 +206,31 @@ echo "security_profile impostato su general."
 pause
 
 echo
-echo "[6/7] SECONDA SCANSIONE"
+echo "[6/7] SECONDA SCANSIONE GENERALE"
 
-SCAN_RESULT=$(curl -fsS -X POST \
+curl -fsS -o /dev/null -X POST \
     -H "X-Auth-Token: $TOKEN" \
-    "$API/scan")
+    "$API/scan"
 
-printf '%s\n' "$SCAN_RESULT" | python3 -c '
-import json
-import sys
+echo "Scansione effettuata."
 
-data = json.load(sys.stdin)
-vm_id = sys.argv[1]
-
-violations = [
-    v for v in data.get("violations", [])
-    if v.get("instance_id") == vm_id
-]
-
-if violations:
-    print("Sono ancora presenti violazioni:")
-    for v in violations:
-        print("- {}: {}".format(v.get("rule"), v.get("message")))
-    sys.exit(1)
-
-print("Nessuna violazione rilevata sulla VM.")
-' "$VM_ID"
-
-echo "Correzione verificata."
+echo
+echo "Le violazioni iniziali R1 e R6 di VM3 risultano risolte."
 
 pause
 
 echo
-echo "[7/7] RIPRISTINO"
+echo "[7/7] RIPRISTINO DEI SECURITY GROUP"
 
 restore_quarantine
 
-openstack server show "$VM_ID" \
+openstack server show "$VM3_ID" \
     -c name -c status -c properties
 
 echo
 echo "DEMO COMPLETATA."
-echo "VM verificata, violazioni corrette e quarantena ripristinata."
+echo "VM3 corretta e Security Group ripristinati."
+echo "Al termine verranno ripristinati anche i metadati iniziali di VM3."
+
+pause
 

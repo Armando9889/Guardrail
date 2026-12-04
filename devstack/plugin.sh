@@ -11,6 +11,7 @@ if is_service_enabled guardrail; then
         local horizon_dir="${DEST:-/opt/stack}/horizon"
         local panel_dir="$horizon_dir/openstack_dashboard/dashboards/project/guardrail"
         local enabled_dir="$horizon_dir/openstack_dashboard/local/enabled"
+        local settings_dir="$horizon_dir/openstack_dashboard/local/local_settings.d"
         local source_dir="$GUARDRAIL_DIR/dashboard/horizon"
 
         echo "Guardrail: installazione pannello Horizon"
@@ -29,7 +30,8 @@ if is_service_enabled guardrail; then
 
         install -d -o "$STACK_USER" -g "$STACK_USER" -m 0755 \
             "$panel_dir/templates/project/guardrail" \
-            "$enabled_dir"
+            "$enabled_dir" \
+            "$settings_dir"
 
         install -o "$STACK_USER" -g "$STACK_USER" -m 0644 \
             "$source_dir/guardrail/__init__.py" \
@@ -37,6 +39,12 @@ if is_service_enabled guardrail; then
             "$source_dir/guardrail/urls.py" \
             "$source_dir/guardrail/views.py" \
             "$panel_dir/"
+
+        printf 'GUARDRAIL_API_URL = "http://%s:%s"\n' \
+            "$GUARDRAIL_API_HOST" "$GUARDRAIL_PORT" \
+            > "$settings_dir/_50_guardrail_api.py"
+        chown "$STACK_USER:$STACK_USER" "$settings_dir/_50_guardrail_api.py"
+        chmod 0644 "$settings_dir/_50_guardrail_api.py"
 
         install -o "$STACK_USER" -g "$STACK_USER" -m 0644 \
             "$source_dir/guardrail/templates/project/guardrail/index.html" \
