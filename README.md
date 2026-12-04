@@ -196,6 +196,9 @@ una specifica funzionalità.
 
   -----------------------------------------------------------------------
 
+- `dashboard/horizon/`: integrazione della dashboard Guardrail in Horizon.
+- `demo/demo.sh`: script dimostrativo del funzionamento di Guardrail.
+
 ## Tecnologie utilizzate
 
 -   **OpenStack Nova:** gestione e interrogazione delle istanze
@@ -227,11 +230,6 @@ Per installare Guardrail è necessario disporre di:
 
 ## Installazione tramite DevStack
 
-Clonare il repository:
-
-``` bash
-git clone https://github.com/Armando9889/Guardrail.git
-```
 
 Inserire il plugin nella configurazione DevStack, modificando
 `local.conf`:
@@ -422,6 +420,7 @@ Flask ed è disponibile esclusivamente attraverso Horizon.
 
   --------------------------------------------------------------------------------
 
+L'endpoint POST /restore/<instance_id> usa la simulazione per impostazione predefinita. Per il ripristino effettivo, inviare {"dry_run": false} nel corpo JSON.
 L'API Flask ascolta sull'indirizzo e sulla porta definiti nelle
 impostazioni DevStack `GUARDRAIL_API_HOST` e `GUARDRAIL_PORT`, i cui
 valori predefiniti sono rispettivamente `127.0.0.1` e `9876`.
