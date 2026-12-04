@@ -46,7 +46,6 @@ restore_quarantine() {
         return 1
     fi
 
-    echo "Security Group ripristinati."
 }
 
 
@@ -145,7 +144,6 @@ if systemctl is-active --quiet devstack@guardrail-scheduler.service; then
 fi
 
 echo "Autenticazione verificata."
-echo "API utilizzata: $API"
 echo "Scheduler fermato temporaneamente."
 
 pause
@@ -186,7 +184,6 @@ if [[ "$CURRENT_SG" != *"$QUARANTINE_SG"* ]]; then
 fi
 
 echo
-echo "Quarantena reale verificata su VM3."
 
 pause
 
