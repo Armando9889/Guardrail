@@ -4,9 +4,9 @@
 
 # Guardrail
 
-Guardrail è un plugin per DevStack che estende OpenStack con un sistema
-automatizzato di verifica della conformità delle istanze gestite da
-Nova.
+Guardrail è un servizio per OpenStack, che si installa come plugin di DevStack e
+fornisce un sistema automatizzato di verifica della conformità delle istanze gestite da Nova,
+con funzionalità di quarantena e ripristino.
 
 Il servizio esegue scansioni periodiche o manuali, confronta le
 caratteristiche delle macchine virtuali (VM) con le policy definite
@@ -194,10 +194,10 @@ una specifica funzionalità.
   `tests/`                            Contiene i test automatici del
                                       progetto.
 
-  -----------------------------------------------------------------------
-
-- `dashboard/horizon/`: integrazione della dashboard Guardrail in Horizon.
-- `demo/demo.sh`: script dimostrativo del funzionamento di Guardrail.
+ `dashboard/horizon/`                integrazione della dashboard Guardrail
+                                     in Horizon.
+ 
+ `demo/demo.sh`                      script dimostrativo del funzionamento di Guardrail.
 
 ## Tecnologie utilizzate
 
