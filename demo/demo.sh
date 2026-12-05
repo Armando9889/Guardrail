@@ -129,6 +129,12 @@ set -u
 
 TOKEN=$(openstack token issue -f value -c id)
 
+echo "Verifica dell'utente autenticato..."
+
+curl -fsS \
+    -H "X-Auth-Token: $TOKEN" \
+    "$API/auth-info" | python3 -m json.tool
+
 curl -fsS "$API/health" >/dev/null
 
 CLEANUP_READY=1
@@ -167,9 +173,9 @@ pause
 echo
 echo "[4/7] PRIMA SCANSIONE GENERALE"
 
-curl -fsS -o /dev/null -X POST \
+curl -fsS -X POST \
     -H "X-Auth-Token: $TOKEN" \
-    "$API/scan"
+    "$API/scan" | python3 -m json.tool
 
 echo "Scansione effettuata."
 
@@ -205,9 +211,9 @@ pause
 echo
 echo "[6/7] SECONDA SCANSIONE GENERALE"
 
-curl -fsS -o /dev/null -X POST \
+curl -fsS -X POST \
     -H "X-Auth-Token: $TOKEN" \
-    "$API/scan"
+    "$API/scan" | python3 -m json.tool
 
 echo "Scansione effettuata."
 
