@@ -2,11 +2,14 @@
 
 set -Eeuo pipefail
 
-VM3_ID="96ca73fe-ff42-46eb-9535-f03f40a3f5a8"
-VM4_ID="3cf3fade-80d7-4223-8d5b-f58cc3f35038"
+VM3_NAME=guardrail-vm-test-3
+VM4_NAME='guardrail vm test 4'
+QUARANTINE_SG_NAME=guardrail-quarantine
 
-PORT_ID="26a8e8b5-4005-4c0c-8a39-7c922fca43ff"
-QUARANTINE_SG="c63b5ae4-0b51-48c5-bdfe-da457d18ce28"
+VM3_ID=""
+VM4_ID=""
+PORT_ID=""
+QUARANTINE_SG=""
 
 API_CONFIG="/opt/stack/horizon/openstack_dashboard/local/local_settings.d/_50_guardrail_api.py"
 API=""
@@ -126,6 +129,13 @@ fi
 set +u
 source /opt/stack/devstack/openrc admin admin
 set -u
+
+VM3_ID=$(openstack server show "$VM3_NAME" -f value -c id)
+VM4_ID=$(openstack server show "$VM4_NAME" -f value -c id)
+
+PORT_ID=$(openstack port list --server "$VM3_ID" -f value -c ID | head -n1)
+
+QUARANTINE_SG=$(openstack security group show "$QUARANTINE_SG_NAME" -f value -c id)
 
 TOKEN=$(openstack token issue -f value -c id)
 
